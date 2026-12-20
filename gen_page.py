@@ -79,7 +79,7 @@ def template_in_template(content_raw, template, template_name):
                     f"__CustomTemplate-{template_var_namr}-{constom_template_string.replace("{", "").replace("}", "")}: ", ""))
 
     for line in content_raw.splitlines():
-        if not line.startswith(f"__CustomTemplate-{template_var_namr}"):
+        if not line.startswith(f"__CustomTemplate-{template_var_namr}-"):
             content_new += line + "\n"
 
     content = template.replace("{JuliaPagekit.body}", content_new)
