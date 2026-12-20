@@ -1,6 +1,2 @@
-<h1> {test} </h1>
-<h2> {test2} </h2>
-{snippet}
+test {test} {title}
 {JuliaPagekit.body}
-<h2> {test2} </h2>
-<a href="https://{abcs}">{abcs}</a>

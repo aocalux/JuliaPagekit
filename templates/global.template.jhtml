@@ -1,19 +1,2 @@
-<!DOCTYPE html>
-<html lang="{JuliaPagekit.lang}">
-<head>
-    <meta charset="UTF-8">
-    <title>{snippet} {JuliaPagekit.page-title}</title>
-    <meta name="description" content="{JuliaPagekit.description}">
-    {JuliaPagekit.style}
-</head>
-<body>
-    {JuliaPagekit.modified}
-    <a href="index2.html" id="test1">1</a>
-    <a href="index3.html" id="test2">2</a>
-    <a href="index4.html" id="test3">3</a>
-    {JuliaPagekit.body}
-    <script>
-        document.getElementById("{JuliaPagekit.pageid}").style["color"] = "red";
-    </script>
-</body>
-</html>
+global
+{JuliaPagekit.body}

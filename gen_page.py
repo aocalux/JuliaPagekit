@@ -6,8 +6,8 @@ from main import compat, pagekit_credit
 
 def make_page(page: str, global_template):
     content = ["", "", "", "", "", "", "en"]
-    template_seption = ""
-    template_seption_template = ""
+    template_seption = []
+    template_seption_template = []
     with (open("content/" + page, "r") as file):
         for line in file:
             if line.startswith("_JuliaPagekit-Title: "):
@@ -17,11 +17,11 @@ def make_page(page: str, global_template):
             elif line.startswith("_JuliaPagekit-Head: "):
                 content[2] = line.replace("_JuliaPagekit-Head: ", "")
             elif line.startswith("_JuliaPagekit-Page-Template: "):
-                template_seption = line.replace("_JuliaPagekit-Page-Template: ", "").replace("\n", "")
+                curent_template_seption = "custom/" + line.replace("_JuliaPagekit-Page-Template: ", "").replace("\n", "")
+                template_seption.append(curent_template_seption)
                 if template_seption:
-                    print("[JuliaPagekit] template in template for content/" + page + " with template " + template_seption)
-                    template_seption = "custom/" + template_seption
-                    template_seption_template = rw.get_template("templates/" + template_seption)
+                    print("[JuliaPagekit] template in template for content/" + page + " with template " + curent_template_seption)
+                    template_seption_template.append(rw.get_template("templates/" + curent_template_seption))
             elif line.startswith("_JuliaPagekit-PageID: "):
                 content[4] = line.replace("_JuliaPagekit-PageID: ", "").replace("\n", "")
             elif line.startswith("_JuliaPagekit-modified: "):
@@ -39,7 +39,12 @@ def make_page(page: str, global_template):
         "{JuliaPagekit.style}", content[2]).replace("{JuliaPagekit.pageid}", content[4]).replace("{JuliaPagekit.modified}", content[5]).replace("{JuliaPagekit.lang}", content[6])
 
     if template_seption_template:
-        page_assembelt = template_in_template(content, page_assembelt, template_seption, template_seption_template)
+        content_raw = content[3]
+
+        for i, template in enumerate(template_seption_template):
+            content_raw = template_in_template(content_raw, template, template_seption[i])
+
+        page_assembelt = page_assembelt.replace("{JuliaPagekit.body}", content_raw)
     else:
         page_assembelt = page_assembelt.replace("{JuliaPagekit.body}", content[3])
 
@@ -57,27 +62,26 @@ def make_page(page: str, global_template):
     page_assembelt += "\n\n <!-- \n from file: " + page
     page_assembelt += "\n global_template: " + "templates/global.template.jhtml"
     if template_seption:
-        page_assembelt += "\n custom_template: templates/" + template_seption + ", " + template_seption + ".jconf"
+        for template in template_seption:
+            page_assembelt += "\n custom_template: templates/" + template + ", templates/" + template + ".jconf"
     page_assembelt += "\n -->"
     page_assembelt += pagekit_credit
     return page_assembelt
 
-
-def template_in_template(content: list[str], page_assembelt, template_seption: str,
-                         template_seption_template: str | Any) -> Any:
-    if compat:
-        template_seption_template = template_seption_template.replace("\n", "")
+def template_in_template(content_raw, template, template_name):
+    template_var_namr = template_name.replace("custom/", "").replace(".template.jhtml", "")
     content_new = ""
-    for constom_template_string in rw.get_template_conf(template_seption + ".jconf"):
-        for line in content[3].splitlines():
-            if line.startswith(f"__CustomTemplate-{constom_template_string.replace("{", "").replace("}", "")}: "):
-                template_seption_template = template_seption_template.replace(constom_template_string, line.replace(
-                    f"__CustomTemplate-{constom_template_string.replace("{", "").replace("}", "")}: ", ""))
 
-    for line in content[3].splitlines():
-        if not line.startswith("__CustomTemplate-"):
+    for constom_template_string in rw.get_template_conf(template_name + ".jconf"):
+        for line in content_raw.splitlines():
+            if line.startswith(f"__CustomTemplate-{template_var_namr}-{constom_template_string.replace("{", "").replace("}", "")}: "):
+                template = template.replace(constom_template_string, line.replace(
+                    f"__CustomTemplate-{template_var_namr}-{constom_template_string.replace("{", "").replace("}", "")}: ", ""))
+
+    for line in content_raw.splitlines():
+        if not line.startswith(f"__CustomTemplate-{template_var_namr}"):
             content_new += line + "\n"
 
-    page_assembelt = page_assembelt.replace("{JuliaPagekit.body}",
-                                            template_seption_template.replace("{JuliaPagekit.body}", content_new))
-    return page_assembelt
+    content = template.replace("{JuliaPagekit.body}", content_new)
+
+    return content
