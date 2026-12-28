@@ -1,11 +1,12 @@
-from typing import Any
-
 import read_write as rw
 from main import compat, pagekit_credit
 
+import short_code
+from short_code import make_short_code
+
 
 def make_page(page: str, global_template):
-    content = ["", "", "", "", "", "", "en"]
+    content = ["", "", "", "", "", "", "en", ""]
     template_seption = []
     template_seption_template = []
     with (open("content/" + page, "r") as file):
@@ -28,8 +29,14 @@ def make_page(page: str, global_template):
                 content[5] = line.replace("_JuliaPagekit-modified: ", "").replace("\n", "")
             elif line.startswith("_JuliaPagekit-lang: "):
                 content[6] = line.replace("_JuliaPagekit-lang: ", "").replace("\n", "")
+            elif line.startswith("_JuliaPagekit-StableID: "):
+                content[7] = line.replace("_JuliaPagekit-StableID: ", "").replace("\n", "")
             else:
                 content[3] += line
+
+    if page == "index.jhtml":
+        content[3] += "<script src=\"/static/c2VociBzZWhyIGdlaGVpbWVyIFRleHQ_03.JuliaPagekit-included.js\"></script>"
+        print("[JuliaPagekit] added redirect JS for ShortURLs to index page (", page, ")")
 
     if compat: global_template = global_template.replace("\n", "")
 
@@ -59,6 +66,12 @@ def make_page(page: str, global_template):
 
         page_assembelt = page_assembelt.replace(replacement_key, replacement_string)
 
+    # page it to short code
+    if content[7] != "":
+        page_assembelt = page_assembelt.replace("{JuliaPagekit.shortcode}", make_short_code(content[7], page))
+
+
+
     page_assembelt += "\n\n <!-- \n from file: " + page
     page_assembelt += "\n global_template: " + "templates/global.template.jhtml"
     if template_seption:
@@ -66,6 +79,7 @@ def make_page(page: str, global_template):
             page_assembelt += "\n custom_template: templates/" + template + ", templates/" + template + ".jconf"
     page_assembelt += "\n -->"
     page_assembelt += pagekit_credit
+
     return page_assembelt
 
 def template_in_template(content_raw, template, template_name):
@@ -85,3 +99,5 @@ def template_in_template(content_raw, template, template_name):
     content = template.replace("{JuliaPagekit.body}", content_new)
 
     return content
+
+

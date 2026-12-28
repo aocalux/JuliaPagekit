@@ -2,6 +2,7 @@ _JuliaPagekit-Title: This is the Page Title
 _JuliaPagekit-Description: This is The Page Discription
 _JuliaPagekit-modified: 2026-11-26
 _JuliaPagekit-PageID: test1
+_JuliaPagekit-StableID: test1000
 _JuliaPagekit-Head: <link rel="stylesheet" href="CUSTOM STYLE FOR THIS PAGE LEVE BlANKT TO DISABLE">
 
 _JuliaPagekit-Page-Template: test.template.jhtml
@@ -10,4 +11,6 @@ _JuliaPagekit-Page-Template: blog.template.jhtml
 __CustomTemplate-blog-title: das ist der title
 __CustomTemplate-test-test: das ist der test
 
-content
+content <br> <br> <br>
+
+{JuliaPagekit.shortcode}

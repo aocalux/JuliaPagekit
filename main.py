@@ -7,6 +7,7 @@ import setup as setup
 import process_emails as emails
 import process_sensitivtext as ptext
 from maketxt import make_robotstxt
+from short_code import make_short_code_js
 
 pagekit_credit = "\n\n <!-- This Page is using JuliaPagekit by aocalux - https://github.com/aocalux/JuliaPagekit -->"
 compat = False
@@ -56,6 +57,7 @@ def main():
         rw.make_folders(page)
         rw.write_page(page, masked_text)
 
+        make_short_code_js()
 
 if __name__ == "__main__":
     main()

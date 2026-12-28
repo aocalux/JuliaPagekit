@@ -1,2 +1,4 @@
 global
 {JuliaPagekit.body}
+<br><br>
+{JuliaPagekit.shortcode}
